@@ -1,140 +1,114 @@
-# The Living City - Frontend Recruitment Task
+# The Living City — Frontend Dashboard
 
-Build a dashboard to monitor and manage a simulated city. The server in this repo runs the simulation. Your job is to display it and let the user manage it.
+A real-time city management dashboard built for the CodeChef VIT Frontend Recruitment Task. Monitor and control four city districts through a glassmorphism UI with live polling, event alerts, and interactive actions.
 
 ---
 
-## Setup
+## ✨ Key Features
 
-1. Click **"Use this template"** on GitHub to create your own copy of this repository, then clone it.
-2. Start the API server (requires [Node.js](https://nodejs.org) 18 or newer):
-   ```bash
-   cd server
-   npm install
-   npm start
-   ```
-   The API runs at **http://localhost:4000**. Keep this terminal open while you work.
-3. Build your frontend inside the **`client/`** folder.
-4. **Do not modify anything inside `server/`.**
+| Feature | Description |
+|---------|-------------|
+| **Live 2-second polling** | Auto-refreshes `/api/city` every 2s; manual refresh available |
+| **4 District Cards** | Industrial, Commercial, Residential, Green — each with traffic, power, pollution |
+| **Color-coded levels** | 0–39 Low (green) · 40–69 Medium (yellow) · 70–100 High (red) |
+| **Power-off states** | Districts with `powerOn: false` render in a dark/disabled visual state |
+| **Active event alerts** | `TRAFFIC_JAM` / `POWER_OUTAGE` badges with live elapsed timers |
+| **Action buttons** | Add Bus (−20 traffic), Plant Trees (−15 pollution), Toggle Power |
+| **Event log** | Real-time feed of ACTION / EVENT / RESOLVED entries, newest first |
+| **Connection handling** | "Connection lost" banner on failure; auto-retry with last-known data preserved |
+| **Error handling** | Loading skeletons, disabled buttons during requests, toast notifications for server responses |
+| **Glassmorphism UI** | Rajdhani font, liquid glass cards, daytime skyline background, responsive layout |
+| **History chart** | (Bonus) Happiness / pollution trend via `/api/city/history` |
 
-### Rules
+---
 
-- React or Next.js is preferred, but you may use plain HTML, CSS, and JavaScript or any other framework. Chart libraries (Chart.js, Recharts, etc.) are allowed.
-- Tip: keep the API URL in one variable, e.g. `const API = "http://localhost:4000"`.
-- To test connection loss, stop the server (Ctrl+C) while your app is running, then start it again.
-- To test how your app handles errors, run `npm run start:chaos` instead of `npm start`. About 10% of requests will then fail with a `500` error.
+## 🛠 Tech Stack
 
-### Submission
+| Layer | Technology |
+|-------|------------|
+| Frontend | React 18 + Vite |
+| Styling | Tailwind CSS |
+| Font | Rajdhani (Google Fonts) |
+| Backend (provided) | Node.js / Express simulation API |
 
-Submit one link to your own public GitHub repository containing the following.
+---
 
-- **Source code:** Your complete project, with your frontend inside the `client` folder.
-- **README.md:** Setup instructions, your features, and screenshots. You can replace this README.
-- **AI_USE.md:** If you used AI tools, describe where and how you used them.
+## 🚀 Setup Instructions
 
-## API Reference
+### 1. Start the Simulation Server (`server/`)
 
-Base URL: `http://localhost:4000`. All responses are JSON. Errors always look like `{ "error": "message" }`.
+```bash
+cd server
+npm install        # install dependencies
+npm start          # runs on http://localhost:4000
+```
+
+> **Chaos mode** (≈10% random 500 errors): `npm run start:chaos`
+
+Keep this terminal open while developing.
+
+### 2. Start the Frontend (`client/`)
+
+```bash
+cd client
+npm install
+npm run dev        # runs on http://localhost:5173
+```
+
+Open **http://localhost:5173** in your browser. The frontend proxies API calls to `http://localhost:4000`.
+
+---
+
+## 📡 API Reference
 
 | Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/city` | All districts and the city summary |
-| GET | `/api/city/history?limit=20` | Last N summary readings, oldest first (max 100) |
-| POST | `/api/districts/:id/action` | Act on one district |
-| GET | `/api/events?since=<timestamp>` | Log entries after the given time, oldest first |
+|--------|----------|-------------|
+| `GET` | `/api/city` | All districts + city summary (avg traffic/power/pollution, happiness) |
+| `GET` | `/api/city/history?limit=20` | Last N summary readings (oldest first, max 100) |
+| `POST` | `/api/districts/:id/action` | Execute an action on a district |
+| `GET` | `/api/events?since=<timestamp>` | Event log after timestamp (newest 50 if omitted) |
 
-### GET `/api/city`
+### District IDs
+`residential` · `commercial` · `industrial` · `green`
 
-```json
-{
-  "timestamp": 1730962000000,
-  "districts": [
-    {
-      "id": "industrial",
-      "name": "Industrial",
-      "traffic": 55,
-      "power": 80,
-      "pollution": 78,
-      "powerOn": true,
-      "activeEvent": null
-    }
-  ],
-  "summary": { "avgTraffic": 48, "avgPower": 61, "avgPollution": 44, "happiness": 54 }
-}
-```
-
-- District ids: `residential`, `commercial`, `industrial` and `green`.
-- All values are whole numbers from 0 to 100.
-- `activeEvent` is `null` or `{ "id": "ev3", "type": "TRAFFIC_JAM", "startedAt": 1730961990000 }`. Its `type` is `TRAFFIC_JAM` or `POWER_OUTAGE`.
-
-### GET `/api/city/history?limit=20`
-
-An array of `{ timestamp, avgTraffic, avgPower, avgPollution, happiness }`, oldest first.
-
-### POST `/api/districts/:id/action`
-
-Example: `POST /api/districts/commercial/action` with body (send header `Content-Type: application/json`):
-
-```json
-{ "action": "add_bus" }
-```
+### Available Actions (`POST /api/districts/:id/action`)
 
 | Action | Effect |
-|---|---|
-| `add_bus` | Traffic −20 (wears off over time). Fixes a `TRAFFIC_JAM`. |
-| `plant_trees` | Pollution −15 (wears off over time). Not allowed when the district has no power. |
-| `toggle_power` | Turns the district's power off or on. Turning it on fixes a `POWER_OUTAGE`. |
+|--------|--------|
+| `add_bus` | Traffic −20 (decays over time). Resolves `TRAFFIC_JAM`. |
+| `plant_trees` | Pollution −15 (decays over time). Requires `powerOn: true`. |
+| `toggle_power` | Flips `powerOn`. Turning on resolves `POWER_OUTAGE`. |
 
-- Success: `200` with `{ "ok": true, "message": "Bus route added to Commercial" }`
-- Failure: `400` with `{ "error": "..." }`. An unknown district returns `404`.
+### Response Shapes
 
-### GET `/api/events?since=<timestamp>`
-
+**Success (200):**
 ```json
-[
-  { "id": 12, "timestamp": 1730962001000, "type": "ACTION", "message": "Bus route added to Commercial" }
-]
+{ "ok": true, "message": "Bus route added to Commercial" }
 ```
 
-- `type` is `ACTION`, `EVENT` or `RESOLVED`.
-- Without `since`, it returns the latest 50 events.
-- To get only new events, pass the `timestamp` of the newest event you already have.
-
-### Example
-
-```js
-const API = "http://localhost:4000";
-
-const city = await fetch(`${API}/api/city`).then((r) => r.json());
-
-const res = await fetch(`${API}/api/districts/commercial/action`, {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ action: "add_bus" }),
-});
-const result = await res.json(); // { ok, message } or { error }
+**Error (400/404/500):**
+```json
+{ "error": "..." }
 ```
 
 ---
 
-## Core Requirements
+## 🖼 Screenshots
 
-1. **City view:** show the 4 districts as cards or a simple grid map, polling `/api/city` every 2 seconds. Each district shows its traffic, power and pollution.
-2. **Level colors:** 0–39 is low (green), 40–69 is medium (yellow) and 70–100 is high (red).
-3. **Power off:** a district with `powerOn: false` should look clearly dark or disabled.
-4. **City summary:** show the averages and the happiness score clearly.
-5. **Actions:** each district has buttons for the 3 actions. After an action succeeds, briefly highlight that district.
-6. **Event alerts:** when a district has an `activeEvent`, mark it clearly on that district's card and show an alert. Show how long the event has been active, using `startedAt`.
-7. **Event log:** newest first, with timestamps, styled differently by type.
-8. **Request handling:** show a loading state on first load, disable buttons while a request is in progress, and show the server's success or error messages.
-9. **Connection handling:** if the server is unreachable, show a "Connection lost" banner, keep the last known data on screen and retry automatically. Remove the banner once the connection is back.
+### Landing Page
+![Landing Page](./screenshots/Landing-Page.png)
 
-## Bonus
+### Control Panel / Dashboard
+![Control Panel](./screenshots/Control-Panel.png)
 
-- Line chart of happiness or pollution over time, using `/api/city/history`
-- Filter or sort districts, e.g. to show only districts with active events
-- Click a district to see a detail panel
-- An illustrated or animated map instead of plain cards
-- A responsive or mobile layout
+---
 
-Good luck! 🏙️
+## 📖 Related Documentation
+
+- [AI Usage Report](./AI_USE.md) — Details on AI-assisted development
+
+---
+
+## 📝 License
+
+This project is a recruitment task submission for CodeChef VIT.
