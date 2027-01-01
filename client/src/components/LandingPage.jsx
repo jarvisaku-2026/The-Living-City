@@ -142,19 +142,18 @@ export const LandingPage = ({ onEnter }) => {
         </div>
 
         {/* Headline */}
-        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-[0.04em] uppercase leading-none drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
-          <span className="text-lime-400">THE LIVING</span>{' '}
-          <span className="text-white">CITY.</span>
+        {/* Headline */}
+        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-[0.04em] uppercase leading-none">
+          <span className="text-lime-400 [text-shadow:0_2px_12px_rgba(0,0,0,0.85),0_4px_24px_rgba(0,0,0,0.7)]">
+            THE LIVING
+          </span>{' '}
+          <span className="text-white [text-shadow:0_2px_14px_rgba(0,0,0,0.95),0_4px_30px_rgba(0,0,0,0.85)]">
+            CITY.
+          </span>
         </h1>
 
         {/* Tagline */}
-        <p
-          className={`mt-5 max-w-xl text-sm sm:text-base leading-relaxed transition-colors duration-700 ${
-            isNight
-              ? 'text-white/75'
-              : 'text-white/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]'
-          }`}
-        >
+        <p className="mt-5 max-w-xl text-sm sm:text-base font-medium leading-relaxed text-white/95 px-4 py-2 rounded-2xl bg-slate-950/35 backdrop-blur-sm border border-white/15 shadow-lg">
           A real-time smart city command center. Monitor traffic, power grids,
           and pollution across every district—and take instant action to keep
           your citizens thriving.
